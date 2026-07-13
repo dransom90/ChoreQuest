@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "ChoreQuest",
+    "slug": "chorequest",
+    "scheme": "chorequest",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "icon": "./assets/icon.png",
+    "splash": {
+      "backgroundColor": "#F6F5FF"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.yourname.chorequest"
+    },
+    "android": {
+      "package": "com.yourname.chorequest",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#F6F5FF"
+      }
+    }
+  }
+}
