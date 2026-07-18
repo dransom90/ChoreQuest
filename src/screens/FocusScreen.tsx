@@ -47,12 +47,12 @@ export default function FocusScreen({ route, navigation }: Props) {
     );
   }
 
-  if (task.completed_at) {
+  if (task.recurrence === 'none' && task.completed_at) {
     return (
       <View style={styles.centered}>
         <Text style={styles.celebrateEmoji}>🎉</Text>
         <Text style={styles.celebrateTitle}>"{task.title}" is done!</Text>
-        <Pressable style={styles.primaryButton} onPress={() => navigation.navigate('Home')}>
+        <Pressable style={[styles.primaryButton, styles.celebrateButton]} onPress={() => navigation.navigate('Home')}>
           <Text style={styles.primaryButtonText}>Back to chores</Text>
         </Pressable>
       </View>
@@ -67,7 +67,7 @@ export default function FocusScreen({ route, navigation }: Props) {
         <Text style={styles.celebrateSubtitle}>
           This repeats {task.recurrence} — it'll be ready for you next time.
         </Text>
-        <Pressable style={styles.primaryButton} onPress={() => navigation.navigate('Home')}>
+        <Pressable style={[styles.primaryButton, styles.celebrateButton]} onPress={() => navigation.navigate('Home')}>
           <Text style={styles.primaryButtonText}>Back to chores</Text>
         </Pressable>
       </View>
@@ -237,6 +237,10 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     paddingVertical: spacing.md,
     alignItems: 'center',
+  },
+  celebrateButton: {
+    flex: 0,
+    paddingHorizontal: spacing.xl,
   },
   primaryButtonText: {
     color: colors.onPrimary,

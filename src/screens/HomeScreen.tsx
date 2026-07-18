@@ -17,6 +17,7 @@ type TaskRow = Task & { steps: { count: number }[] };
 export default function HomeScreen({ navigation }: Props) {
   const [tasks, setTasks] = useState<TaskRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [showAll, setShowAll] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -58,6 +59,8 @@ export default function HomeScreen({ navigation }: Props) {
   const activeTasks = tasks.filter((t) => !t.completed_at);
   const doneTasks = tasks.filter((t) => t.completed_at);
   const eligibleCount = tasks.filter(isEligibleToday).length;
+  const hasTasks = tasks.length > 0;
+  const listData = showAll ? [...activeTasks, ...doneTasks] : [];
 
   return (
     <View style={styles.screen}>
@@ -69,34 +72,47 @@ export default function HomeScreen({ navigation }: Props) {
       </View>
 
       <FlatList
-        data={[...activeTasks, ...doneTasks]}
+        data={listData}
         keyExtractor={(t) => t.id}
-        contentContainerStyle={{ paddingBottom: spacing.xl }}
+        style={styles.list}
+        contentContainerStyle={[
+          styles.listContent,
+          !showAll && styles.listContentCentered,
+        ]}
         ListHeaderComponent={
           !loading ? (
-            eligibleCount > 0 ? (
-              <Pressable style={styles.pickCard} onPress={handleGiveMeATask}>
-                <Text style={styles.pickCardTitle}>Ready when you are</Text>
-                <Text style={styles.pickCardSubtitle}>
-                  {eligibleCount} {eligibleCount === 1 ? 'task needs' : 'tasks need'} your
-                  attention today.
-                </Text>
-                <View style={styles.pickButton}>
-                  <Text style={styles.pickButtonText}>Give me a task! 🎲</Text>
+            <>
+              {eligibleCount > 0 ? (
+                <Pressable style={styles.pickCard} onPress={handleGiveMeATask}>
+                  <Text style={styles.pickCardTitle}>Ready when you are</Text>
+                  <Text style={styles.pickCardSubtitle}>
+                    {eligibleCount} {eligibleCount === 1 ? 'task needs' : 'tasks need'} your
+                    attention today.
+                  </Text>
+                  <View style={styles.pickButton}>
+                    <Text style={styles.pickButtonText}>Give me a task! 🎲</Text>
+                  </View>
+                </Pressable>
+              ) : (
+                <View style={styles.allClearCard}>
+                  <Text style={styles.allClearTitle}>Nothing needs your attention right now ✅</Text>
+                  <Text style={styles.allClearSubtitle}>
+                    You're all caught up. Add a new task whenever you're ready.
+                  </Text>
                 </View>
-              </Pressable>
-            ) : (
-              <View style={styles.allClearCard}>
-                <Text style={styles.allClearTitle}>Nothing needs your attention right now ✅</Text>
-                <Text style={styles.allClearSubtitle}>
-                  You're all caught up. Add a new task whenever you're ready.
-                </Text>
-              </View>
-            )
+              )}
+              {hasTasks && (
+                <Pressable style={styles.toggle} onPress={() => setShowAll((v) => !v)}>
+                  <Text style={styles.toggleText}>
+                    {showAll ? 'Hide tasks ⌃' : `View all tasks (${tasks.length}) ⌄`}
+                  </Text>
+                </Pressable>
+              )}
+            </>
           ) : null
         }
         ListEmptyComponent={
-          !loading ? (
+          !loading && !hasTasks ? (
             <Text style={styles.empty}>
               No tasks yet. Add one below and we'll break it into small steps together.
             </Text>
@@ -143,11 +159,31 @@ const styles = StyleSheet.create({
     fontSize: type.small,
     marginBottom: spacing.md,
   },
+  list: {
+    flex: 1,
+  },
+  listContent: {
+    flexGrow: 1,
+    paddingBottom: spacing.xl,
+  },
+  listContentCentered: {
+    justifyContent: 'center',
+  },
   empty: {
     color: colors.textMuted,
     fontSize: type.body,
     marginTop: spacing.lg,
     lineHeight: 22,
+  },
+  toggle: {
+    alignSelf: 'center',
+    paddingVertical: spacing.sm,
+    marginBottom: spacing.sm,
+  },
+  toggleText: {
+    color: colors.primary,
+    fontSize: type.small,
+    fontWeight: '600',
   },
   pickCard: {
     backgroundColor: colors.primary,
